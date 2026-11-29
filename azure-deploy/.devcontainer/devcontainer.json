@@ -1,0 +1,53 @@
+{
+  // Środowisko szkoleniowe: Terraform + Azure CLI + Python (ruff) + narzędzia pomocnicze.
+  "name": "Terraform Azure (szkolenie)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+
+  "features": {
+    "ghcr.io/devcontainers/features/terraform:1": {
+      "version": "latest",
+      "tflint": "none",
+      "installTerraformDocs": false
+    },
+    "ghcr.io/devcontainers/features/azure-cli:1": {},
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.11" },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+
+  // Poświadczenia NIE są w repo. Każdy kursant wpisuje je jako Codespaces secrets
+  // (GitHub → Settings → Codespaces → Secrets), a Codespaces podstawia je jako zmienne.
+  "secrets": {
+    "ARM_CLIENT_ID": { "description": "App ID service principala (z pliku .env od prowadzącego)" },
+    "ARM_CLIENT_SECRET": { "description": "Sekret service principala (ważny 7 dni)" },
+    "ARM_TENANT_ID": { "description": "Tenant ID" },
+    "ARM_SUBSCRIPTION_ID": { "description": "Subscription ID" },
+    "TF_VAR_resource_group_name": { "description": "Nazwa Twojej grupy zasobów" },
+    "TF_VAR_location": { "description": "Region Azure (np. westeurope)" }
+  },
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "hashicorp.terraform",
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "terraform.experimentalFeatures.validateOnSave": true,
+        "[terraform]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": true
+        },
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true
+        }
+      }
+    }
+  }
+}
