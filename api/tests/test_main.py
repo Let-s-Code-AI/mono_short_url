@@ -1,4 +1,7 @@
 import sqlite3
+from contextlib import closing
+
+import main
 
 
 def test_create_and_redirect(client):
@@ -31,6 +34,20 @@ def test_click_counter(client):
 
 def test_link_is_persisted_in_sqlite(client, db_path):
     code = client.post("/links", json={"url": "https://example.com/"}).json()["code"]
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         row = conn.execute("SELECT url, clicks FROM links WHERE code = ?", (code,)).fetchone()
     assert row == ("https://example.com/", 0)
+
+
+def test_code_collision_is_retried(client, monkeypatch):
+    codes = iter(["aaaa", "aaaa", "bbbb"])
+    monkeypatch.setattr(main, "generate_code", lambda length: next(codes))
+    first = client.post("/links", json={"url": "https://example.com/1"}).json()["code"]
+    second = client.post("/links", json={"url": "https://example.com/2"}).json()["code"]
+    assert (first, second) == ("aaaa", "bbbb")
+
+
+def test_gives_up_after_too_many_collisions(client, monkeypatch):
+    monkeypatch.setattr(main, "generate_code", lambda length: "zzzz")
+    assert client.post("/links", json={"url": "https://example.com/1"}).status_code == 201
+    assert client.post("/links", json={"url": "https://example.com/2"}).status_code == 503

@@ -78,9 +78,7 @@ def redirect(
 
 @app.get("/links/{code}/stats", response_model=LinkStats)
 def stats(code: str, db: sqlite3.Connection = Depends(get_db)) -> LinkStats:
-    row = db.execute(
-        "SELECT code, url, clicks FROM links WHERE code = ?", (code,)
-    ).fetchone()
+    row = db.execute("SELECT code, url, clicks FROM links WHERE code = ?", (code,)).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="Nie ma takiego kodu")
     return LinkStats(**dict(row))

@@ -8,9 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Konfiguracja z env (prefiks SHORT_URL_) lub pliku .env."""
 
-    model_config = SettingsConfigDict(
-        env_prefix="SHORT_URL_", env_file=".env", extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_prefix="SHORT_URL_", env_file=".env", extra="ignore")
 
     db_path: Path = Path("links.db")
     code_length: int = Field(default=4, ge=3, le=32)
