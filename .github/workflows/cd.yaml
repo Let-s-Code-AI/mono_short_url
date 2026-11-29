@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: azure-deploy
+
 env:
   ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
   ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
@@ -42,7 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: tfplan
-          path: tfplan
+          path: azure-deploy/tfplan
           retention-days: 1
 
   apply:
@@ -67,6 +71,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: tfplan
+          path: azure-deploy
 
       - name: Apply
         run: terraform apply -input=false tfplan
@@ -77,7 +82,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tfstate-${{ github.run_id }}
-          path: terraform.tfstate
+          path: azure-deploy/terraform.tfstate
           retention-days: 7
 
       # Stan jest w repo, więc zapisujemy go także po nieudanym apply (część zasobów mogła powstać).

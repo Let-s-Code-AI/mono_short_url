@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: azure-deploy
+
 jobs:
   check:
     name: fmt + validate
@@ -37,7 +41,7 @@ jobs:
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           scan-type: config
-          scan-ref: .
+          scan-ref: azure-deploy
           severity: HIGH,CRITICAL
           # Na razie tylko raport. Zmień na "1", żeby znaleziska blokowały PR.
           exit-code: "0"
