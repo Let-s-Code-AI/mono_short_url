@@ -1,0 +1,6 @@
+# Uruchamianie z korzenia repo: docker compose up -d --build
+# Definicja usług (API + Loki, Alloy, Grafana) jest w api/docker-compose.yml.
+name: short-url
+
+include:
+  - api/docker-compose.yml

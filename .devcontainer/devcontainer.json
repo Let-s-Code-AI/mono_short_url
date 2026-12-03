@@ -1,0 +1,66 @@
+{
+  // Wspólne środowisko dla całego repo: api (FastAPI + uv + Docker) i azure-deploy (Terraform + Azure CLI).
+  "name": "mono_short_url (Claude Code)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
+    "ghcr.io/devcontainers/features/terraform:1": {
+      "version": "latest",
+      "tflint": "none",
+      "installTerraformDocs": false
+    },
+    "ghcr.io/devcontainers/features/azure-cli:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // osobny demon Dockera w kontenerze, dla api/docker-compose.yml
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+
+  "mounts": [
+    // logowanie i historia Claude Code przeżywają przebudowę kontenera
+    "source=claude-config-${devcontainerId},target=/home/vscode/.claude,type=volume",
+    // linuksowy .venv nie nadpisuje tego z hosta
+    "source=api-venv-${devcontainerId},target=${containerWorkspaceFolder}/api/.venv,type=volume"
+  ],
+
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+
+  // Poświadczenia NIE są w repo (w Codespaces: Settings → Codespaces → Secrets).
+  "secrets": {
+    "ARM_CLIENT_ID": { "description": "App ID service principala" },
+    "ARM_CLIENT_SECRET": { "description": "Sekret service principala" },
+    "ARM_TENANT_ID": { "description": "Tenant ID" },
+    "ARM_SUBSCRIPTION_ID": { "description": "Subscription ID" },
+    "TF_VAR_resource_group_name": { "description": "Nazwa Twojej grupy zasobów" },
+    "TF_VAR_location": { "description": "Region Azure (np. westeurope)" }
+  },
+
+  "forwardPorts": [8000, 3000],
+  "portsAttributes": {
+    "8000": { "label": "API" },
+    "3000": { "label": "Grafana" }
+  },
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "hashicorp.terraform",
+        "ms-azuretools.vscode-docker",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/api/.venv/bin/python",
+        "[python]": { "editor.defaultFormatter": "charliermarsh.ruff", "editor.formatOnSave": true },
+        "[terraform]": { "editor.defaultFormatter": "hashicorp.terraform", "editor.formatOnSave": true }
+      }
+    }
+  }
+}
