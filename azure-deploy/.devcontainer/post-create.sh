@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-# jq jest potrzebny hookowi .claude/hooks/tf-check.sh
+# jq jest potrzebny hookowi .github/hooks/tf-check.sh (i .claude/hooks/tf-check.sh)
 if ! command -v jq >/dev/null 2>&1; then
   sudo apt-get update -qq
   sudo apt-get install -y -qq jq
