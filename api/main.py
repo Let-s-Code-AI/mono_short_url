@@ -1,9 +1,11 @@
+import logging
 import secrets
 import sqlite3
 import string
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
@@ -13,6 +15,9 @@ from db import get_db, init_db
 ALPHABET = string.ascii_lowercase + string.digits
 MAX_CODE_ATTEMPTS = 10
 
+# logger uvicorna, więc wpisy mają ten sam format "INFO: ..." co reszta logów
+logger = logging.getLogger("uvicorn.error")
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -21,6 +26,27 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Skracacz linków", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def log_duration(request: Request, call_next):
+    start = time.perf_counter()
+    status = 500  # zostaje, gdy endpoint rzuci nieobsłużony wyjątek
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        # szablon trasy (/r/{code}) zamiast ścieżki, żeby dało się grupować po endpointach
+        route = getattr(request.scope.get("route"), "path", "unmatched")
+        if route != "/ready":  # healthcheck zaniżałby percentyle
+            logger.info(
+                "request method=%s route=%s status=%d duration_ms=%.2f",
+                request.method,
+                route,
+                status,
+                (time.perf_counter() - start) * 1000,
+            )
 
 
 class LinkIn(BaseModel):
@@ -41,6 +67,15 @@ class LinkStats(BaseModel):
 
 def generate_code(length: int) -> str:
     return "".join(secrets.choice(ALPHABET) for _ in range(length))
+
+
+@app.get("/ready")
+def ready(db: sqlite3.Connection = Depends(get_db)) -> dict[str, str]:
+    try:
+        db.execute("SELECT 1 FROM links LIMIT 1")
+    except sqlite3.Error as exc:
+        raise HTTPException(status_code=503, detail="Baza niedostępna") from exc
+    return {"status": "ready"}
 
 
 @app.post("/links", response_model=LinkOut, status_code=201)

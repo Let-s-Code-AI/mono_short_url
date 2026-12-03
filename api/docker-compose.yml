@@ -34,6 +34,23 @@ services:
       - loki
     restart: unless-stopped
 
+  # jednorazowy test po starcie: curl do API i sprawdzenie, że wpis dotarł do logów w Loki
+  smoke:
+    image: curlimages/curl:8.17.0
+    entrypoint: ["sh", "/smoke.sh"]
+    volumes:
+      - ./monitoring/smoke.sh:/smoke.sh:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      loki:
+        condition: service_started
+      alloy:
+        condition: service_started
+      grafana:
+        condition: service_healthy
+    restart: "no"
+
   grafana:
     image: grafana/grafana:13.3.2
     ports:
@@ -47,6 +64,12 @@ services:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana-dashboards:ro
       - grafana-data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      start_period: 60s
+      start_interval: 2s
     depends_on:
       - loki
     restart: unless-stopped

@@ -31,7 +31,7 @@ loki.process "logs" {
 
     // żądania healthchecka tylko zaśmiecałyby logi
     stage.drop {
-      expression = "127\\.0\\.0\\.1:\\d+ - \"GET /openapi\\.json"
+      expression = "127\\.0\\.0\\.1:\\d+ - \"GET /ready "
     }
 
     // traceback trafia do jednego wpisu razem z linią ERROR
