@@ -39,6 +39,21 @@
       ],
       "settings": {
         "terraform.experimentalFeatures.validateOnSave": true,
+        // Odpowiednik allow/ask z .claude/settings.json. true = bez pytania, false = zawsze pyta.
+        // Twarde zakazy (az login, printenv, ...) egzekwuje hook .github/hooks/guard-terraform.sh.
+        "chat.tools.terminal.autoApprove": {
+          "terraform init": true,
+          "terraform fmt": true,
+          "terraform validate": true,
+          "terraform plan": true,
+          "terraform show": true,
+          "terraform output": true,
+          "terraform state list": true,
+          "terraform state show": true,
+          "/^az .* (list|show)\\b/": true,
+          "terraform apply": false,
+          "terraform destroy": false
+        },
         "[terraform]": {
           "editor.defaultFormatter": "hashicorp.terraform",
           "editor.formatOnSave": true

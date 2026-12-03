@@ -68,11 +68,11 @@ Testów nie ma. Weryfikacją jest `fmt` + `validate` + `plan`.
   robi `fmt` + `validate` po edycji `.tf` (wymaga `jq` i wcześniejszego `terraform init`).
   Guard dopasowuje tekst całego wywołania, więc może dać fałszywy alarm, gdy takie słowa są w treści heredoca.
 - `skills/plan-review/SKILL.md`: `/plan-review` uruchamia `terraform plan` i przekazuje wynik subagentowi
-  `tf-reviewer` (`agents/tf-reviewer.agent.md`, tylko odczyt).
+  `tf-reviewer` (`.github/agents/tf-reviewer.agent.md` w głównym repo, tylko odczyt).
 - Pozwolenia na komendy terminala (`chat.tools.terminal.autoApprove`) są w ustawieniach VS Code
   (`.devcontainer/devcontainer.json`), a nie w repo-hookach. `apply`/`destroy` zawsze wymagają zgody.
 - CI: `workflows/ci.yaml` (fmt + validate oraz job `trivy config` dla HIGH/CRITICAL, na razie tylko raportujący,
   na PR/push do `main`). `workflows/cd.yaml` uruchamiany ręcznie (plan, potem apply za zatwierdzeniem w środowisku `production`).
 - `INSTRUKCJE-COPILOT.md` to instrukcja dla kursanta (setup, zasady, typowe błędy). Przy zmianie zasad demo aktualizuj
-  ją razem z tym plikiem, z `instructions/terraform.instructions.md` i z `agents/tf-reviewer.agent.md`
+  ją razem z tym plikiem, z `instructions/terraform.instructions.md` i z `.github/agents/tf-reviewer.agent.md` (główne repo)
   (ten dopuszcza więcej rozmiarów VM niż `Standard_B1s` i nie wymienia Front Door/CDN).

@@ -6,3 +6,4 @@ __pycache__/
 .env
 coverage.xml
 .coverage
+.claude/settings.local.json

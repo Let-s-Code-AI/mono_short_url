@@ -1,4 +1,4 @@
-name: Terraform check
+name: CI
 
 on:
   pull_request:
@@ -14,6 +14,30 @@ defaults:
     working-directory: azure-deploy
 
 jobs:
+  api:
+    name: api (ruff + pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+
+      # Akcja przypięta do SHA commita (v10.4.2). Wersje uv i Pythona takie jak w api/Dockerfile.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.12.17"
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+
+      - name: Install
+        run: uv sync --locked
+
+      # ruff check + ruff format --check + pytest z pokryciem, tak jak lokalnie.
+      - name: Check
+        run: uv run --no-sync python check.py
+
   check:
     name: fmt + validate
     runs-on: ubuntu-latest
