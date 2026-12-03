@@ -9,7 +9,7 @@ Repozytorium szkoleniowe z dwiema częściami, których nie łączy żaden kod. 
 | `api/` | skracacz linków (FastAPI + SQLite) z monitoringiem logów | `api/CLAUDE.md` |
 | `azure-deploy/` | płaski root module Terraforma, demo Azure dla kursantów | `azure-deploy/CLAUDE.md` |
 
-Zmiany ograniczaj do jednej części, chyba że zadanie wprost dotyczy obu. Uprawnienia, hooki, skille (`/api-review`, `/plan-review`) i subagenci są w `.claude/` każdego podkatalogu i działają, gdy Claude Code startuje w tym katalogu. `.claude/settings.json` w korzeniu zawiera tylko reguły dla Dockera i `.env` (m.in. blokuje `docker compose down` z argumentami i `docker volume rm`).
+Zmiany ograniczaj do jednej części, chyba że zadanie wprost dotyczy obu. Uprawnienia, hooki, skille (`/api-review`, `/plan-review`) i subagenci są w `.claude/` każdego podkatalogu i działają, gdy Claude Code startuje w tym katalogu. Wspólny dla repo skill `/triage [usluga]` (analiza logów Compose z 30 minut) jest w `.claude/skills/` w korzeniu. `.claude/settings.json` w korzeniu zawiera tylko reguły dla Dockera i `.env` (m.in. blokuje `docker compose down` z argumentami i `docker volume rm`).
 
 ## Komendy
 
@@ -67,6 +67,6 @@ Zasady i automatyzacja istnieją w dwóch wersjach. Przy zmianie jednej zaktuali
 
 | Claude Code | GitHub Copilot |
 |---|---|
-| `CLAUDE.md` (ten plik) | `.github/copilot-instructions.md` |
+| `CLAUDE.md` (ten plik), `.claude/skills/` | `.github/copilot-instructions.md`, `.github/skills/` |
 | `api/CLAUDE.md`, `api/.claude/` | `api/.github/` |
 | `azure-deploy/CLAUDE.md`, `azure-deploy/.claude/` | `azure-deploy/.github/` oraz `.github/agents/tf-reviewer.agent.md` |
