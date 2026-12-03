@@ -56,8 +56,9 @@ python3 scripts/check.py --fix
 when `.terraform/` exists. There are no Terraform unit tests; the effective checks
 are formatting, validation, and (when credentials are available) the plan.
 
-The repository CI checks `azure-deploy` with Terraform format/validate and a
-non-blocking Trivy configuration scan. The deployment workflow is manual: it plans
+The repository CI runs `api/check.py` (Ruff and pytest with coverage) for the API,
+and checks `azure-deploy` with Terraform format/validate and a non-blocking Trivy
+configuration scan. The deployment workflow is manual: it plans
 first and applies only after approval in the `production` environment.
 
 ## API conventions

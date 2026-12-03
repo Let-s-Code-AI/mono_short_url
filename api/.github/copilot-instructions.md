@@ -55,6 +55,6 @@ uv run uvicorn main:app --reload                 # lokalny serwer (/docs = Swagg
 - `skills/api-review/SKILL.md`: `/api-review` uruchamia `check.py`, bierze `git diff` i przekazuje oba subagentowi
   `api-reviewer` (`agents/api-reviewer.agent.md`, tylko odczyt).
 - Pozwolenia na komendy terminala (`chat.tools.terminal.autoApprove`) są w ustawieniach VS Code, a nie w repo-hookach.
-- CI: `../.github/workflows/ci.yaml` na razie sprawdza tylko `azure-deploy`. Kontrole API (`check.py`) uruchamiasz lokalnie.
+- CI: job `api` w `../.github/workflows/ci.yaml` uruchamia `check.py` przy PR-ach i pushach do `main` (pozostałe joby dotyczą `azure-deploy`).
 - Wersja dla Claude Code jest w `CLAUDE.md` i `.claude/`. Przy zmianie zasad aktualizuj ją razem z tym plikiem,
   z `instructions/python.instructions.md` i z `agents/api-reviewer.agent.md`.

@@ -60,6 +60,6 @@ uv run uvicorn main:app --reload                 # lokalny serwer (/docs = Swagg
   całego polecenia, więc daje fałszywe alarmy, gdy takie słowa są w treści heredoca. `py-check.sh` (PostToolUse) robi
   `ruff format` + `ruff check` po edycji `.py` (wymaga `jq` i `uv`).
 - `/api-review` uruchamia `check.py`, bierze `git diff` i przekazuje oba subagentowi `api-reviewer` (tylko odczyt).
-- CI: `../.github/workflows/ci.yaml` na razie sprawdza tylko `azure-deploy`. Kontrole API (`check.py`) uruchamiasz lokalnie.
+- CI: job `api` w `../.github/workflows/ci.yaml` uruchamia `check.py` przy PR-ach i pushach do `main` (pozostałe joby dotyczą `azure-deploy`).
 - Wersja dla Copilota jest w `.github/` (instrukcje, hooki, agent, skill). Przy zmianie zasad aktualizuj ją razem z tym plikiem
   i z `.claude/agents/api-reviewer.md`.
