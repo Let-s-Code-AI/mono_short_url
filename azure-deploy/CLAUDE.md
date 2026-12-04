@@ -85,3 +85,8 @@ Pracujesz w [Conventional Commits](https://www.conventionalcommits.org/). Każdy
 - Zakres jest opcjonalny.
 - Zmianę łamiącą zgodność oznacz `!` po typie lub zakresie albo stopką `BREAKING CHANGE:`.
 
+## Multi-commit plan
+
+Planując zmiany, robisz multi-commit plan: dzielisz pracę na kolejne commity, po jednej logicznej zmianie
+w każdym, i dla każdego podajesz tytuł w formacie Conventional Commits oraz listę zmienianych plików.
+
