@@ -23,10 +23,11 @@ docker compose up -d --build
 |---|---|
 | API (Swagger) | http://127.0.0.1:8000/docs |
 | Grafana | http://127.0.0.1:3000 (domyślnie `admin` / `admin`) |
+| MLflow | http://127.0.0.1:5001 |
 
-Porty zmienisz zmiennymi `API_PORT` i `GRAFANA_PORT`, a hasło Grafany zmienną `GRAFANA_ADMIN_PASSWORD`.
+Porty zmienisz zmiennymi `API_PORT`, `GRAFANA_PORT` i `MLFLOW_PORT`, a hasło Grafany zmienną `GRAFANA_ADMIN_PASSWORD`.
 
-Zatrzymanie: `docker compose down`. Dane zostają w wolumenach; `docker compose down -v` usuwa je razem z bazą linków.
+Zatrzymanie: `docker compose down`. Dane zostają w wolumenach; `docker compose down -v` usuwa je razem z bazą linków i śladami MLflow.
 
 ### Uruchomienie lokalne
 
