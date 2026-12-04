@@ -53,12 +53,13 @@ Testów nie ma. Weryfikacją jest `fmt` + `validate` + `plan`.
 ## Architektura
 
 - Płaski root module, bez podmodułów i bez zdalnego backendu (stan lokalny). Zasoby są podzielone na pliki
-  tematyczne: `network.tf`, `security.tf` (`random_string.suffix`), `monitoring.tf` (action group; alert
+  tematyczne: `network.tf`, `security.tf` (`random_string.suffix`), `storage.tf` (storage account na logi, kontener `logs`), `monitoring.tf` (action group; alert
   na usunięcie RG to zadanie dla kursantów), `main.tf` (`data` RG + output). Zmienne są w `variables.tf`, a `alert_email` w `monitoring.tf`.
 - Pliki `*.disabled` (`vm.tf.disabled`, `storage.tf.disabled`) to gotowe, wyłączone przykłady ćwiczeń
   (VM nginx `Standard_B1s`, storage account). Terraform je ignoruje. Włączasz je przez usunięcie
   rozszerzenia `.disabled`. Pamiętaj o limicie 1 VM. `vm.tf` czyta klucz `~/.ssh/id_ed25519.pub` (musi istnieć)
-  i ma własny VNet/NSG (port 80 otwarty). `storage.tf` bierze sufiks z `md5` ID grupy zasobów, a nie z `random_string`.
+  i ma własny VNet/NSG (port 80 otwarty). `storage.tf.disabled` bierze sufiks z `md5` ID grupy zasobów, a nie z `random_string`, i nie wolno
+  zmieniać jego nazwy na `storage.tf`, bo nadpisze istniejący plik (użyj np. `storage-demo.tf`).
 - Alert activity log (zadanie kursantów) ma `location = "global"`, więc jest jedynym wyjątkiem od zasady `var.location`.
 
 ## Automatyzacja w `.claude/`
@@ -83,4 +84,9 @@ Pracujesz w [Conventional Commits](https://www.conventionalcommits.org/). Każdy
 - Typy: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`.
 - Zakres jest opcjonalny.
 - Zmianę łamiącą zgodność oznacz `!` po typie lub zakresie albo stopką `BREAKING CHANGE:`.
+
+## Multi-commit plan
+
+Planując zmiany, robisz multi-commit plan: dzielisz pracę na kolejne commity, po jednej logicznej zmianie
+w każdym, i dla każdego podajesz tytuł w formacie Conventional Commits oraz listę zmienianych plików.
 
