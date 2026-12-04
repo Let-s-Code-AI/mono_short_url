@@ -30,17 +30,19 @@ loki.process "logs" {
     selector = "{service=\"api\"}"
 
     // żądania healthchecka tylko zaśmiecałyby logi
+    // access log z middleware (logfmt): route=/openapi.json ... client=127.0.0.1
     stage.drop {
-      expression = "127\\.0\\.0\\.1:\\d+ - \"GET /openapi\\.json"
+      expression = "route=/openapi\\.json .*client=127\\.0\\.0\\.1"
     }
 
+    // linie uvicorna ("INFO:") i logfmt z middleware ("level=INFO");
     // traceback trafia do jednego wpisu razem z linią ERROR
     stage.multiline {
-      firstline = "^(DEBUG|INFO|WARNING|ERROR|CRITICAL):"
+      firstline = "^(level=)?(DEBUG|INFO|WARNING|ERROR|CRITICAL)\\b"
     }
 
     stage.regex {
-      expression = "^(?P<level>DEBUG|INFO|WARNING|ERROR|CRITICAL):"
+      expression = "^(?:level=)?(?P<level>DEBUG|INFO|WARNING|ERROR|CRITICAL)\\b"
     }
 
     stage.labels {

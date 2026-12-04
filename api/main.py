@@ -1,9 +1,13 @@
+import logging
+import re
 import secrets
 import sqlite3
 import string
+import time
+from collections.abc import Awaitable, Callable
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
@@ -12,6 +16,28 @@ from db import get_db, init_db
 
 ALPHABET = string.ascii_lowercase + string.digits
 MAX_CODE_ATTEMPTS = 10
+UNMATCHED_ROUTE = "unmatched"
+
+access_logger = logging.getLogger("short_url.access")
+if not access_logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("level=%(levelname)s %(message)s"))
+    access_logger.addHandler(_handler)
+    access_logger.setLevel(logging.INFO)
+
+_NEEDS_QUOTES = re.compile(r'[\s"=\\]')
+
+
+def logfmt_value(value: object) -> str:
+    text = str(value)
+    if text and not _NEEDS_QUOTES.search(text):
+        return text
+    escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+    return f'"{escaped}"'
+
+
+def logfmt(**fields: object) -> str:
+    return " ".join(f"{key}={logfmt_value(value)}" for key, value in fields.items())
 
 
 @asynccontextmanager
@@ -21,6 +47,30 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Skracacz linków", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def access_log(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    start = time.perf_counter()
+    status = 500  # zostaje, gdy endpoint rzuci nieobsłużony wyjątek
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        route = request.scope.get("route")
+        access_logger.info(
+            logfmt(
+                method=request.method,
+                route=getattr(route, "path", UNMATCHED_ROUTE),
+                path=request.url.path,
+                status=status,
+                duration_ms=f"{(time.perf_counter() - start) * 1000:.2f}",
+                client=request.client.host if request.client else "-",
+            )
+        )
 
 
 class LinkIn(BaseModel):

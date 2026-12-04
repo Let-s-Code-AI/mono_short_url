@@ -33,7 +33,7 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -43,8 +43,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({service=\"api\"} | regexp `\"(?P<method>[A-Z]+) (?P<path>\\S+) HTTP/[\\d.]+\" (?P<status>\\d{3})` | status != \"\" [$__range])) or vector(0)",
-          "queryType": "instant"
+          "expr": "sum(count_over_time({service=\"api\"} |= \"duration_ms=\" | logfmt [$__range])) or vector(0)"
         }
       ],
       "options": {
@@ -66,9 +65,9 @@
         "uid": "loki"
       },
       "gridPos": {
-        "x": 8,
+        "x": 6,
         "y": 0,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -78,8 +77,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({service=\"api\"} | regexp `\"(?P<method>[A-Z]+) (?P<path>\\S+) HTTP/[\\d.]+\" (?P<status>\\d{3})` | status != \"\" | status =~ \"4..\" [$__range])) or vector(0)",
-          "queryType": "instant"
+          "expr": "sum(count_over_time({service=\"api\"} |= \"duration_ms=\" | logfmt | status =~ \"4..\" [$__range])) or vector(0)"
         }
       ],
       "options": {
@@ -101,9 +99,9 @@
         "uid": "loki"
       },
       "gridPos": {
-        "x": 16,
+        "x": 12,
         "y": 0,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -113,8 +111,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({service=\"api\"} | regexp `\"(?P<method>[A-Z]+) (?P<path>\\S+) HTTP/[\\d.]+\" (?P<status>\\d{3})` | status != \"\" | status =~ \"5..\" [$__range])) or vector(0)",
-          "queryType": "instant"
+          "expr": "sum(count_over_time({service=\"api\"} |= \"duration_ms=\" | logfmt | status =~ \"5..\" [$__range])) or vector(0)"
         }
       ],
       "options": {
@@ -128,6 +125,49 @@
       }
     },
     {
+      "id": 7,
+      "title": "Latencja p95",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "95. percentyl czasu obsługi żądania (duration_ms z middleware) w wybranym zakresie.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service=\"api\"} |= \"duration_ms=\" | logfmt | unwrap duration_ms | __error__=\"\" [$__range]) by ()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "noValue": "brak danych"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
       "id": 4,
       "title": "Żądania wg statusu HTTP",
       "type": "timeseries",
@@ -138,7 +178,7 @@
       "gridPos": {
         "x": 0,
         "y": 4,
-        "w": 24,
+        "w": 12,
         "h": 8
       },
       "targets": [
@@ -148,7 +188,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (status) (count_over_time({service=\"api\"} | regexp `\"(?P<method>[A-Z]+) (?P<path>\\S+) HTTP/[\\d.]+\" (?P<status>\\d{3})` | status != \"\" [$__auto]))",
+          "expr": "sum by (status) (count_over_time({service=\"api\"} |= \"duration_ms=\" | logfmt [$__auto]))",
           "legendFormat": "{{status}}"
         }
       ],
@@ -166,6 +206,91 @@
       }
     },
     {
+      "id": 8,
+      "title": "Latencja (p50 / p95 / p99)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service=\"api\"} |= \"duration_ms=\" | logfmt | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service=\"api\"} |= \"duration_ms=\" | logfmt | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.99, {service=\"api\"} |= \"duration_ms=\" | logfmt | unwrap duration_ms | __error__=\"\" [$__auto]) by ()",
+          "legendFormat": "p99"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 9,
+      "title": "Latencja p95 wg trasy",
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "route to szablon trasy FastAPI (np. /r/{code}), więc liczba serii nie rośnie z liczbą linków.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service=\"api\"} |= \"duration_ms=\" | logfmt | unwrap duration_ms | __error__=\"\" [$__auto]) by (method, route)",
+          "legendFormat": "{{method}} {{route}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
       "id": 5,
       "title": "Logi API",
       "type": "logs",
@@ -175,7 +300,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 20,
         "w": 24,
         "h": 12
       },
@@ -206,7 +331,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 32,
         "w": 24,
         "h": 8
       },

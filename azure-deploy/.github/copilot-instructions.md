@@ -52,13 +52,17 @@ Testów nie ma. Weryfikacją jest `fmt` + `validate` + `plan`.
 ## Architektura
 
 - Płaski root module, bez podmodułów i bez zdalnego backendu (stan lokalny). Zasoby są podzielone na pliki
-  tematyczne: `network.tf`, `security.tf` (`random_string.suffix`), `monitoring.tf` (action group; alert
-  na usunięcie RG to zadanie dla kursantów), `main.tf` (`data` RG + output). Zmienne są w `variables.tf`, a `alert_email` w `monitoring.tf`.
+  tematyczne: `network.tf`, `security.tf` (`random_string.suffix`), `monitoring.tf` (action group i alert
+  activity log na usunięcie RG), `main.tf` (`data` RG + output). Zmienne są w `variables.tf`, a `alert_email` w `monitoring.tf`.
 - Pliki `*.disabled` (`vm.tf.disabled`, `storage.tf.disabled`) to gotowe, wyłączone przykłady ćwiczeń
   (VM nginx `Standard_B1s`, storage account). Terraform je ignoruje. Włączasz je przez usunięcie
   rozszerzenia `.disabled`. Pamiętaj o limicie 1 VM. `vm.tf` czyta klucz `~/.ssh/id_ed25519.pub` (musi istnieć)
   i ma własny VNet/NSG (port 80 otwarty). `storage.tf` bierze sufiks z `md5` ID grupy zasobów, a nie z `random_string`.
-- Alert activity log (zadanie kursantów) ma `location = "global"`, więc jest jedynym wyjątkiem od zasady `var.location`.
+- Alert activity log ma `location = "global"`, więc jest jedynym wyjątkiem od zasady `var.location`.
+  Domyślny `alert_email` to `student@example.com`, więc bez `TF_VAR_alert_email` alert nikogo nie powiadamia.
+- `terraform.tfstate` jest commitowany (commituje go `cd.yaml`), a `.gitignore` wyklucza tylko backupy i `*.env`.
+  Stan w repo może należeć do innego kursanta (np. output `rg-student01`, ten sam `random_string.suffix`).
+  Stanu nie edytuj ręcznie, a po lokalnym `apply` ostrzeż użytkownika, żeby go nie commitował.
 
 ## Automatyzacja w `.github/`
 

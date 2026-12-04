@@ -79,7 +79,7 @@ Pytest wymaga co najmniej 90% pokrycia (z pokryciem gałęzi). Przy uruchamianiu
 
 ### Monitoring
 
-Alloy zbiera logi kontenerów, Loki przechowuje je przez 7 dni, a Grafana pokazuje je na dashboardzie **Short URL - logi** (żądania, błędy 4xx i 5xx, logi API).
+Alloy zbiera logi kontenerów, Loki przechowuje je przez 7 dni, a Grafana pokazuje je na dashboardzie **Short URL - logi** (żądania, błędy 4xx i 5xx, latencja p50/p95/p99 i p95 wg trasy, logi API). API zapisuje access log w logfmt: `level method route path status duration_ms client`, gdzie `route` to szablon trasy (np. `/r/{code}`).
 
 > **Uwaga:** Alloy ma dostęp do socketu Dockera, czyli do całego API Dockera. Ten układ nadaje się tylko do pracy deweloperskiej.
 

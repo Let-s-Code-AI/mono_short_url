@@ -46,20 +46,31 @@ terraform init
 terraform fmt -check -recursive -diff && terraform validate   # to samo robi CI (tam: init -backend=false)
 terraform plan
 ./scripts/login.sh                    # opcjonalnie: az login jako service principal (do `az resource list`)
+python3 scripts/check.py              # ruff dla scripts/ + terraform fmt/validate; --fix naprawia, --skip terraform pomija
 ```
 
 Testów nie ma. Weryfikacją jest `fmt` + `validate` + `plan`.
 
+Zmienne `ARM_*`/`TF_VAR_*` widzisz tylko wtedy, gdy `claude` uruchomiono z terminala po `source`. Nie możesz
+ich wczytać sam (odczyt `~/.tf-training/` jest zablokowany), a `! source ...` użytkownika działa tylko w tym
+jednym poleceniu. Bez nich `init` działa, ale `plan`/`apply` nie: poproś użytkownika o
+`! source ~/.tf-training/studentNN.env && terraform plan` albo o restart `claude` z terminala po `source`.
+`login.sh` wywołuje `az login`, który jest dla Ciebie zablokowany, więc uruchamia go użytkownik.
+
 ## Architektura
 
 - Płaski root module, bez podmodułów i bez zdalnego backendu (stan lokalny). Zasoby są podzielone na pliki
-  tematyczne: `network.tf`, `security.tf` (`random_string.suffix`), `monitoring.tf` (action group; alert
-  na usunięcie RG to zadanie dla kursantów), `main.tf` (`data` RG + output). Zmienne są w `variables.tf`, a `alert_email` w `monitoring.tf`.
+  tematyczne: `network.tf`, `security.tf` (`random_string.suffix`), `monitoring.tf` (action group i alert
+  activity log na usunięcie RG), `main.tf` (`data` RG + output). Zmienne są w `variables.tf`, a `alert_email` w `monitoring.tf`.
 - Pliki `*.disabled` (`vm.tf.disabled`, `storage.tf.disabled`) to gotowe, wyłączone przykłady ćwiczeń
   (VM nginx `Standard_B1s`, storage account). Terraform je ignoruje. Włączasz je przez usunięcie
   rozszerzenia `.disabled`. Pamiętaj o limicie 1 VM. `vm.tf` czyta klucz `~/.ssh/id_ed25519.pub` (musi istnieć)
   i ma własny VNet/NSG (port 80 otwarty). `storage.tf` bierze sufiks z `md5` ID grupy zasobów, a nie z `random_string`.
-- Alert activity log (zadanie kursantów) ma `location = "global"`, więc jest jedynym wyjątkiem od zasady `var.location`.
+- Alert activity log ma `location = "global"`, więc jest jedynym wyjątkiem od zasady `var.location`.
+  Domyślny `alert_email` to `student@example.com`, więc bez `TF_VAR_alert_email` alert nikogo nie powiadamia.
+- `terraform.tfstate` jest commitowany (commituje go `cd.yaml`), a `.gitignore` wyklucza tylko backupy i `*.env`.
+  Stan w repo może należeć do innego kursanta (np. output `rg-student01`, ten sam `random_string.suffix`).
+  Stanu nie edytuj ręcznie, a po lokalnym `apply` ostrzeż użytkownika, żeby go nie commitował.
 
 ## Automatyzacja w `.claude/`
 
@@ -74,3 +85,6 @@ Testów nie ma. Weryfikacją jest `fmt` + `validate` + `plan`.
 - `INSTRUKCJE.md` to instrukcja dla kursanta (setup, zasady, typowe błędy). Przy zmianie zasad demo aktualizuj
   ją razem z tym plikiem i z `.claude/agents/tf-reviewer.md` (ten dopuszcza więcej rozmiarów VM niż `Standard_B1s`
   i nie wymienia Front Door/CDN).
+- `.github/` (`copilot-instructions.md`, `instructions/`, `hooks/`, `skills/plan-review`) to wersja tej
+  automatyzacji dla Copilota. Zmieniaj ją razem z `.claude/`. Ten plik jest też źródłem zasad dla
+  `codex-review.yaml`, więc każda zmiana w nim wpływa na recenzje PR.
